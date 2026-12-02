@@ -1,5 +1,5 @@
 from sqlalchemy import text
-from app.infrastructure.database.session import engine
+from PSA_Groupwork.app.shared.database.session import engine
 from fastapi import FastAPI
 
 app = FastAPI(
