@@ -3,12 +3,14 @@
 fastapi
 uvicorn[standard]
 
-# Configuration
-pydantic-settings
-
-# Database
+# Database and migrations
 sqlalchemy
 psycopg[binary]
+alembic
+
+# Environment configuration
+python-dotenv
+pydantic-settings
 
 # Testing
 httpx
