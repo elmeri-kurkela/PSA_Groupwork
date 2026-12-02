@@ -2,7 +2,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app.shared.config import settings
+from shared.config import settings
 
 
 engine = create_engine(
