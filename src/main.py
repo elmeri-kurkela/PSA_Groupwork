@@ -1,41 +1,27 @@
+from fastapi import FastAPI, Depends, HTTPException, status
 from sqlalchemy import text
-from shared.database.session import engine
-from fastapi import FastAPI
+from sqlalchemy.orm import Session
+
+from shared.database.database import get_db
 
 app = FastAPI(
-    title="ComicBookstore API",
-    description="Backend API for the second-hand comic bookstore management system.",
-    version="0.1.0",
+    title="Secondhand Comic Bookstore API",
+    description="REST API for a secondhand comic bookstore",
+    version="1.0.0",
 )
 
 
-@app.get("/")
-def root():
-    return {
-        "message": "Welcome to ComicBookstore API",
-        "status": "running",
-    }
-
-
-@app.get("/health")
-def health_check():
-    return {
-        "status": "healthy",
-    }
-
-@app.get("/health/db")
-def database_health_check():
+@app.get("/api/v1/health")
+def health_check(db: Session = Depends(get_db)):
     try:
-        with engine.connect() as connection:
-            connection.execute(text("SELECT 1"))
+        db.execute(text("SELECT 1"))
 
         return {
             "status": "healthy",
             "database": "connected",
         }
-
     except Exception:
-        return {
-            "status": "unhealthy",
-            "database": "disconnected",
-        }
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database connection unavailable"
+        )
