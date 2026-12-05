@@ -4,7 +4,8 @@
 # belong to the Application and Domain layers.
 
 from fastapi import APIRouter, Depends
-
+from comic_catalogue.domain.value_objects.condition import Condition
+from comic_catalogue.domain.value_objects.genre import Genre
 from comic_catalogue.api.dependencies import get_get_comic, get_list_comics
 from comic_catalogue.api.schemas import ComicResponse
 
@@ -15,9 +16,9 @@ router = APIRouter(tags=["catalogue"])
 
 @router.get("/comics", response_model=list[ComicResponse])
 def list_comics(
-    genre: str | None = None,
-    condition: str | None = None,
-    available: bool | None = None,
+    genre: Genre | None = None,
+    condition: Condition | None = None,
+    is_available: bool | None = None,
     q: str | None = None,
     use_case=Depends(get_list_comics),
 ):
@@ -26,9 +27,9 @@ def list_comics(
     return use_case.execute(
         genre=genre,
         condition=condition,
-        available=available,
+        is_available=is_available,
         title_query=q)
-
+        
 @router.get("/comics/{comic_id}", response_model=ComicResponse)
 def get_comic(comic_id: int, use_case=Depends(get_get_comic)):
     # Get one comic with condition and availability.
