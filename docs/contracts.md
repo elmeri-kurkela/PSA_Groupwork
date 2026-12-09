@@ -8,9 +8,11 @@ Each is a class with one `execute` method.
 
 - `ListComics.execute(genre, condition, available, title_query)` -> list of Comic
 - `GetComic.execute(comic_id)` -> Comic (raises ComicNotFoundError)
-- `PlaceOrder.execute(comic_ids)` -> Order (raises ComicNotFoundError, ComicUnavailableError)
+- `PlaceOrder.execute(comic_ids)` -> Order (raises ComicNotFoundError, ComicUnavailableError, DuplicateComicIdError)
 - `GetOrder.execute(order_id)` -> Order (raises OrderNotFoundError)
 - `CancelOrder.execute(order_id)` -> nothing (raises OrderNotFoundError)
+
+`PlaceOrder` requires at least one comic ID and rejects repeated IDs. Repeated IDs are invalid input and map to HTTP 422; a comic that exists but is no longer available maps to HTTP 409. `CancelOrder` deletes the order and releases its comics within one transaction. Cancelling an unknown or already-cancelled order raises `OrderNotFoundError` and maps to HTTP 404.
 
 ## Entities
 
@@ -31,3 +33,4 @@ Each is a class with one `execute` method.
 - ComicNotFoundError -> 404
 - OrderNotFoundError -> 404
 - ComicUnavailableError -> 409
+- DuplicateComicIdError -> 422
