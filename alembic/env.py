@@ -17,6 +17,7 @@ load_dotenv()
 
 from shared.database.base import Base
 from comic_catalogue.infrastructure.persistence.models import ComicModel
+from ordering.infrastructure.persistence.models import OrderItemModel, OrderModel
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

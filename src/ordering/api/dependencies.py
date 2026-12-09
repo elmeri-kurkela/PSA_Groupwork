@@ -1,19 +1,54 @@
-# Dependency providers for the ordering API.
+"""FastAPI providers for ordering use cases and their shared database session."""
 
-# The providers are placeholders until the Application layer and the Infrastructure layer exist.
-# Each provider returns one use case.
+from collections.abc import Callable
+
+from fastapi import Depends
+from sqlalchemy.orm import Session
+
+from ordering.application.cancel_order import CancelOrder
+from ordering.application.get_order import GetOrder
+from ordering.application.place_order import PlaceOrder
+from ordering.application.ports.unit_of_work import OrderingUnitOfWork
+from ordering.infrastructure.persistence.unit_of_work import (
+    SqlAlchemyOrderingUnitOfWork,
+)
+from comic_catalogue.infrastructure.persistence.ordering_comic_availability import (
+    SqlAlchemyComicAvailability,
+)
+from shared.database.database import get_db
 
 
-def get_place_order():
-    # Provide the PlaceOrder use case for POST /api/v1/orders
-    raise NotImplementedError("Wire PlaceOrder once the application layer exists")
+def get_ordering_unit_of_work_factory(
+    db: Session = Depends(get_db),
+) -> Callable[[], OrderingUnitOfWork]:
+    """Build units of work whose adapters share this request's session."""
+    comic_availability = SqlAlchemyComicAvailability(db)
+
+    def create_unit_of_work() -> OrderingUnitOfWork:
+        return SqlAlchemyOrderingUnitOfWork(db, comic_availability)
+
+    return create_unit_of_work
 
 
-def get_get_order():
-    # Provide the GetOrder use case for GET /api/v1/orders/{id}
-    raise NotImplementedError("Wire GetOrder once the application layer exists")
+def get_place_order(
+    unit_of_work_factory: Callable[[], OrderingUnitOfWork] = Depends(
+        get_ordering_unit_of_work_factory
+    ),
+) -> PlaceOrder:
+    return PlaceOrder(unit_of_work_factory)
 
 
-def get_cancel_order():
-    # Provide the CancelOrder use case for DELETE /api/v1/orders/{id}
-    raise NotImplementedError("Wire CancelOrder once the application layer exists")
+def get_get_order(
+    unit_of_work_factory: Callable[[], OrderingUnitOfWork] = Depends(
+        get_ordering_unit_of_work_factory
+    ),
+) -> GetOrder:
+    return GetOrder(unit_of_work_factory)
+
+
+def get_cancel_order(
+    unit_of_work_factory: Callable[[], OrderingUnitOfWork] = Depends(
+        get_ordering_unit_of_work_factory
+    ),
+) -> CancelOrder:
+    return CancelOrder(unit_of_work_factory)

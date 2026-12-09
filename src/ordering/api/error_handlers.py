@@ -6,7 +6,13 @@
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
-from ordering.domain.errors import ComicUnavailableError, OrderNotFoundError
+from ordering.domain.errors import (
+    ComicNotFoundError,
+    ComicUnavailableError,
+    DuplicateComicIdError,
+    EmptyOrderError,
+    OrderNotFoundError,
+)
 
 
 def register_error_handlers(app: FastAPI) -> None:
@@ -16,7 +22,14 @@ def register_error_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=status.HTTP_404_NOT_FOUND,
             content={"detail": "Order not found"},
-            )
+        )
+
+    @app.exception_handler(ComicNotFoundError)
+    async def comic_not_found(request: Request, exc: ComicNotFoundError):
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content={"detail": "Comic not found"},
+        )
 
     @app.exception_handler(ComicUnavailableError)
     async def comic_unavailable(request: Request, exc: ComicUnavailableError):
@@ -24,4 +37,18 @@ def register_error_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=status.HTTP_409_CONFLICT,
             content={"detail": "One or more comics are no longer available"},
+        )
+
+    @app.exception_handler(DuplicateComicIdError)
+    async def duplicate_comic_id(request: Request, exc: DuplicateComicIdError):
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            content={"detail": "A comic ID may only appear once in an order"},
+        )
+
+    @app.exception_handler(EmptyOrderError)
+    async def empty_order(request: Request, exc: EmptyOrderError):
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            content={"detail": "An order must contain at least one comic ID"},
         )
