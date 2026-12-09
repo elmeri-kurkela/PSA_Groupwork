@@ -14,3 +14,7 @@ class ComicNotFoundError(Exception):
 
 class DuplicateComicIdError(Exception):
     """An order request contains the same comic ID more than once."""
+
+
+class EmptyOrderError(Exception):
+    """An order request does not contain any comic IDs."""
