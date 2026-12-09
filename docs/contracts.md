@@ -14,9 +14,17 @@ Each is a class with one `execute` method.
 
 ## Entities
 
-- Comic: id (int), title, genre, condition, available (bool)
+- Comic: id (int), title, genre, condition, availability (bool). The catalogue domain calls this `is_available`; Ordering treats it as an availability capability and does not depend on the catalogue persistence model.
 - Order: id (UUID), items (list of OrderItem)
 - OrderItem: comic_id (int), title
+
+## Ordering application boundary
+
+- `ComicAvailability.reserve_available(comic_ids)` -> list of `ComicForOrder` (comic ID and title), or raises the documented missing/unavailable comic errors. Reservation is all-or-nothing.
+- `ComicAvailability.release(comic_ids)` -> nothing; marks those comics available again.
+- Both operations participate in the caller's transaction and must not commit or roll it back. The infrastructure adapter is responsible for connecting this port to the catalogue's `is_available` persistence field.
+
+`ComicAvailability` is an Ordering Application port. Ordering depends on this interface rather than the Catalogue repository or SQLAlchemy model, keeping the business modules separate while allowing order records and inventory updates to share one transaction.
 
 ## Errors and HTTP status
 
