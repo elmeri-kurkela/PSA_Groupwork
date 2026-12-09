@@ -10,9 +10,10 @@ from ordering.application.ports.order_repository import OrderRepository
 class OrderingUnitOfWork(Protocol):
     """Expose ordering operations that share one transaction.
 
-    Implementations roll back when the context exits with an exception and
-    release their resources when the context closes. ``commit`` is explicit
-    so a use case commits only after every related operation succeeds.
+    Implementations roll back when the context exits with an exception or
+    without an explicit commit. The request-scoped database dependency owns
+    session cleanup. ``commit`` is explicit so a use case commits only after
+    every related operation succeeds.
     """
 
     orders: OrderRepository

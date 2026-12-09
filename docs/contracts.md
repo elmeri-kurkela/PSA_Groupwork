@@ -26,7 +26,7 @@ Each is a class with one `execute` method.
 - `ComicAvailability.release(comic_ids)` -> nothing; marks those comics available again.
 - Both operations participate in the caller's transaction and must not commit or roll it back. The infrastructure adapter is responsible for connecting this port to the catalogue's `is_available` persistence field.
 - `OrderRepository` adds, finds, and deletes orders within the current transaction. `get_by_id` returns `None` when no order exists.
-- `OrderingUnitOfWork` provides the order repository and comic availability port, and commits their changes together. It rolls back on workflow errors and closes its resources when the context exits.
+- `OrderingUnitOfWork` provides the order repository and comic availability port, and commits their changes together. It rolls back on workflow errors or when no commit occurs. The request-scoped database dependency owns and closes the session after the request.
 
 `ComicAvailability` is an Ordering Application port. Ordering depends on this interface rather than the Catalogue repository or SQLAlchemy model, keeping the business modules separate while allowing order records and inventory updates to share one transaction.
 

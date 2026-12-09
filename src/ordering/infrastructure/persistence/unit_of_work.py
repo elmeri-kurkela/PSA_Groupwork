@@ -26,11 +26,8 @@ class SqlAlchemyOrderingUnitOfWork:
         exc: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
-        try:
-            if exc_type is not None or not self._committed:
-                self._session.rollback()
-        finally:
-            self._session.close()
+        if exc_type is not None or not self._committed:
+            self._session.rollback()
 
     def commit(self) -> None:
         self._session.commit()
