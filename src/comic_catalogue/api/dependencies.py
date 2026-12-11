@@ -1,20 +1,43 @@
-# Dependency providers for the comic catalogue API.
+"""FastAPI providers for comic catalogue use cases."""
 
-# The providers are placeholders until the Application layer and the Infrastructure layer exist.
-# Each provider returns one use case. 
+from fastapi import Depends
+from sqlalchemy.orm import Session
 
-def get_list_comics():
-    # Provide the ListComics use case for GET /api/v1/comics
-    raise NotImplementedError("Wire ListComics once the application layer exists")
+from comic_catalogue.application.get_comic import GetComic
+from comic_catalogue.application.list_comics import ListComics
+from comic_catalogue.application.list_conditions import ListConditions
+from comic_catalogue.application.list_genres import ListGenres
+from comic_catalogue.domain.repositories.comic_repository import ComicRepository
+from comic_catalogue.infrastructure.persistence.repositories.comic_repository import (
+    SqlAlchemyComicRepository,
+)
+from shared.database.database import get_db
 
-def get_get_comic():
-    # Provide the GetComic use case for GET /api/v1/comics/{id}
-    raise NotImplementedError("Wire GetComic once the application layer exists")
 
-def get_list_genres():
-    # Provide the ListGenres use case for GET /api/v1/genres
-    raise NotImplementedError("Wire ListGenres once the application layer exists")
+def get_comic_repository(db: Session = Depends(get_db)) -> ComicRepository:
+    """Build the repository with this request's database session."""
+    return SqlAlchemyComicRepository(db)
 
-def get_list_conditions():
-    # Provide the ListConditions use case for GET /api/v1/conditions
-    raise NotImplementedError("Wire ListConditions once the application layer exists")
+
+def get_list_comics(
+    comic_repository: ComicRepository = Depends(get_comic_repository),
+) -> ListComics:
+    """Provide the ListComics use case for GET /api/v1/comics."""
+    return ListComics(comic_repository)
+
+
+def get_get_comic(
+    comic_repository: ComicRepository = Depends(get_comic_repository),
+) -> GetComic:
+    """Provide the GetComic use case for GET /api/v1/comics/{comic_id}."""
+    return GetComic(comic_repository)
+
+
+def get_list_genres() -> ListGenres:
+    """Provide the ListGenres use case for GET /api/v1/genres."""
+    return ListGenres()
+
+
+def get_list_conditions() -> ListConditions:
+    """Provide the ListConditions use case for GET /api/v1/conditions."""
+    return ListConditions()
