@@ -24,8 +24,8 @@ def place_order(
     use_case=Depends(get_place_order),
 ):
     # Place an order for at least one comic.
-    # An empty comics_id list returns 422.
-    # The use case returns ComicNotFoundError (404) or ComicUnavailableError (409)
+    # Invalid or duplicate comic IDs return 422; missing comics return 404,
+    # and comics that are no longer available return 409.
     order = use_case.execute(body.comic_ids)
     # Client is told where to find the new order
     response.headers["Location"] = f"/api/v1/orders/{order.id}"
@@ -42,7 +42,7 @@ def get_order(
 ):
     # Get an order and the comics in it.
     # A malformed UUID returns 422 automatically.
-    # An unknown order raises OrderNotFoundError (404) 
+    # An unknown order raises OrderNotFoundError (404).
     return use_case.execute(order_id)
 
 @router.delete(
@@ -56,5 +56,5 @@ def cancel_order(
 ):
     # Cancel an order and make its comics available again.
     # When there is no body, returns 204. 
-    # An unknown order raises OrderNotDoundError (404)
+    # An unknown order raises OrderNotFoundError (404).
     use_case.execute(order_id)
