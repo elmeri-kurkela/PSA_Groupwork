@@ -6,9 +6,11 @@ This document defines what the API layer expects from the Application and Domain
 
 Each is a class with one `execute` method.
 
-- `ListComics.execute(genre, condition, available, title_query)` -> list of Comic
+- `ListComics.execute(genre, condition, is_available, title_query)` -> list of Comic
 - `GetComic.execute(comic_id)` -> Comic (raises ComicNotFoundError)
 - `PlaceOrder.execute(comic_ids)` -> Order (raises ComicNotFoundError, ComicUnavailableError, DuplicateComicIdError, EmptyOrderError)
+- `GetOrder.execute(order_id)` -> Order (raises OrderNotFoundError)
+- `CancelOrder.execute(order_id)` -> nothing (raises OrderNotFoundError)
 - `GetOrder.execute(order_id)` -> Order (raises OrderNotFoundError)
 - `CancelOrder.execute(order_id)` -> nothing (raises OrderNotFoundError)
 
@@ -16,7 +18,7 @@ Each is a class with one `execute` method.
 
 ## Entities
 
-- Comic: id (int), title, genre, condition, availability (bool). The catalogue domain calls this `is_available`; Ordering treats it as an availability capability and does not depend on the catalogue persistence model.
+- Comic: id (int), title, genre, condition, description, price (Decimal), is_available (bool). Ordering treats availability as a capability and does not depend on the catalogue persistence model.
 - Order: id (UUID), items (list of OrderItem)
 - OrderItem: comic_id (int), title
 

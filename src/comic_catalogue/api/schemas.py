@@ -1,5 +1,10 @@
 # API schemas for the comic catalogue
+from decimal import Decimal
+
 from pydantic import BaseModel, ConfigDict
+
+from comic_catalogue.domain.value_objects.condition import Condition
+from comic_catalogue.domain.value_objects.genre import Genre
 
 
 class ComicResponse(BaseModel):
@@ -8,6 +13,8 @@ class ComicResponse(BaseModel):
 
     id: int
     title: str
-    genre: str
-    condition: str
-    available: bool
+    genre: Genre
+    condition: Condition
+    description: str
+    price: Decimal
+    is_available: bool
