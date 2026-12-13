@@ -16,6 +16,25 @@ to test, change and extend.
 | **Exceptions** mapped to HTTP codes in each module's `error_handlers.py` | Result objects returned by use cases | Possible errors are not visible in function signatures | Idiomatic in Python and FastAPI, shorter code, routes contain no error handling, and all HTTP mapping is in one place |
 | **Pessimistic locking** (`SELECT ... FOR UPDATE`) in the order transaction | Optimistic locking with a version column, or no locking | Concurrent orders for the same comic wait for each other | A comic can never be sold twice; the wait is negligible for a small shop, and no retry logic is needed |
 
+### Architectural style: why Clean Architecture
+
+We compared three styles before starting. The table shows how they would affect this project.
+
+| Criterion | Traditional layered / MVC | Clean Architecture (chosen) | Microservices |
+|---|---|---|---|
+| What business rules depend on | The web framework and the database models | Nothing: the domain has no framework imports | Each service's own stack |
+| Testing a use case without a database | Hard: logic is mixed with database code | Easy: replace the repository port with a mock | Easy inside a service, hard end to end |
+| Amount of code | Least | More: ports, adapters and mappers | Most: APIs and clients between services |
+| Deployment and operations | One application | One application | Many services, network calls, monitoring |
+| Effect of changing the database | Business code changes too | Only the infrastructure layer changes | Changes per service |
+| Fit for one small bookstore | Fast to build, but harder to change later | Good balance of structure and simplicity | Too complex for the scale |
+
+Layered/MVC would have been faster to start, but every change to the database or framework would reach the
+business rules. Microservices would give independent deployment, which one bookstore does not need, at a high
+operational cost. Clean Architecture costs more code, but it keeps the business rules independent and testable,
+and with the modular-monolith structure it still leaves the option to split the modules later.
+
+
 ## 2. Technology choices
 
 | Chosen | Alternative | Main disadvantage of our choice | Why we accepted it |
