@@ -1,5 +1,4 @@
-
-# Testing Documentation
+﻿# Testing Documentation
 
 ## 1. Overview
 
@@ -107,14 +106,33 @@ python .\tests\test_ordering_api.py
 
 The temporary database URL allows the application to load for these API tests. The catalogue API tests for genres and conditions do not access the database. The ordering API tests use mocked application use cases and do not perform actual database operations.
 
+### 5.1 Running the Complete Test Suite
+
+To execute all unit and API integration tests together, configure the Python import path and temporary database URL in PowerShell:
+
+```powershell
+$env:PYTHONPATH="src"
+$env:DATABASE_URL="sqlite://"
+```
+
+Run the following command from the main project directory:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+This command discovers and executes all test files in the `tests` directory.
+
 ## 6. Test Results
 
-The implemented tests were executed individually.
+The implemented tests were executed individually and together using unittest discovery.
 
 - Unit tests: 13 passed.
 - Catalogue API integration tests: 3 passed.
 - Ordering API integration tests: 8 passed.
 - **Total: 24 tests passed.**
+
+The complete test suite was executed successfully, with all 24 tests passing and no failures or errors.
 
 The results confirm that the tested application use cases, API routes and error-handling scenarios behaved as expected during execution.
 
