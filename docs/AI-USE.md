@@ -1,6 +1,6 @@
 # AI usage during groupwork
 
-## In documents
+## In documentation
 
 1. AI was used to come up with a structure for the Software Architecture Description.
    - Claude Sonnet 5.5 was provided with the assignment and evaluation criteria, along with
@@ -15,3 +15,18 @@
 2.
 
 ## In coding
+
+## Other
+
+1. AI was used to create a "checklist" from the assignment's evaluation criteria.
+
+- This was done during the end of the development process as a part of finishing touches.
+
+- Claude Sonnet 5.5 was provided with the assignment and evaluation criteria, along with
+  the prompt: "Create a checklist for the application based on the evaluation criteria".
+
+- The provided output was used to assist filling out the self evaluation document and to prepare for the presentation.
+
+- AI was used here, because the team members each had their own responsibilities in both architectural design and
+  programming and work was often done independent of other members. There was a risk that some requirements would not be
+  completed by anyone, if there was a miscommunication, for example.
