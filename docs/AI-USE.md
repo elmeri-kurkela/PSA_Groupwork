@@ -12,7 +12,7 @@
      seemed to do something differently. Many online resources also provided documentation templates
      that were meant for much bigger projects.
 
-2. Comic Catalogue documentation and trade-off analysis
+2. Comic Catalogue documentation and trade-off analysis--lili 
    - Tool: Claude Opus 5.5 in Claude Code.
    - Claude drafted `docs/comic-catalogue.md` (layer diagram, sequence diagram, ER diagram and design
      decisions in Mermaid), the "Architectural decisions" section and the architectural style comparison in
@@ -20,14 +20,14 @@
    - Claude also compared the SAD with the code and pointed out mismatches (for example, Genre and Condition
      are enums, not tables).
    - Verification: I checked every diagram against the code and the Alembic migrations, rendered the
-     diagrams in mermaid.live and on GitHub, and asked Elmeri before converting his trade-off PDF to Markdown.
+     diagrams in mermaid.live and on GitHub, and converting his trade-off PDF to Markdown.
      One sequence diagram step was corrected after review (the use case does not call the error handler directly).
 
 ## In programming
 
 Generative AI (GPT-6) was used to help implement the ordering module, including order placement, retrieval and cancellation, validation and error handling, and persistence. The team reviewed and integrated the generated code into the application.
 
-Comic Catalogue module
+Comic Catalogue module--lili chen
 
 - Tool: Claude Opus 5.5 in Claude Code, used as a tutor.
 - Claude explained the Clean Architecture concepts and proposed code for the `Comic` validation rules,
@@ -54,7 +54,7 @@ Comic Catalogue module
   programming and work was often done independent of other members. There was a risk that some requirements would not be
   completed by anyone, if there was a miscommunication, for example.
 
-2. Git workflow and progress checks
+2. Git workflow and progress checks--lili chen
    - Claude Opus 5.5 explained the Git workflow (feature branches, pull requests, merge commits instead of
      squash, `git pull --ff-only`) and compared the repository with the assignment's grading criteria.
    - This was used to find missing parts before the presentation, for example the missing architectural
