@@ -18,7 +18,7 @@ Make sure Docker Desktop is running before starting the database.
 Clone the project and navigate to its root directory:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/elmeri-kurkela/PSA_Groupwork.git
 cd PSA_Groupwork
 ```
 
@@ -135,25 +135,38 @@ Swagger UI can be used to explore and test the available API endpoints.
 
 The project uses Python's built-in `unittest` framework.
 
-Once tests have been added, run them from the project root:
+Run the tests from the project root directory.
 
-```bash
+For Windows PowerShell, first configure the environment variables:
+
+```powershell
+$env:PYTHONPATH="src"
+$env:DATABASE_URL="sqlite://"
+```
+
+Run the complete test suite:
+
+```powershell
 python -m unittest discover -s tests -v
 ```
 
+This command discovers and executes all test files in the `tests` directory.
+
+For individual test commands, testing details, test coverage and results, see the [Testing Documentation](docs/testing.md).
+
 ## 10. Useful development commands
 
-| Task                         | Command                                            |
-| ---------------------------- | -------------------------------------------------- |
-| Activate virtual environment | `source .venv/Scripts/activate`                    |
-| Install dependencies         | `pip install -r requirements.txt`                  |
-| Start database               | `docker compose up -d db`                          |
-| Stop database                | `docker compose down`                              |
-| Apply migrations             | `alembic upgrade head`                             |
-| Check migration version      | `alembic current`                                  |
-| Create a migration           | `alembic revision --autogenerate -m "description"` |
-| Start backend                | `uvicorn main:app --reload --app-dir src`          |
-| Run tests                    | `python -m unittest discover -s tests -v`          |
+| Task | Command |
+|---|---|
+| Activate virtual environment | `source .venv/Scripts/activate` |
+| Install dependencies | `pip install -r requirements.txt` |
+| Start database | `docker compose up -d db` |
+| Stop database | `docker compose down` |
+| Apply migrations | `alembic upgrade head` |
+| Check migration version | `alembic current` |
+| Create a migration | `alembic revision --autogenerate -m "description"` |
+| Start backend | `uvicorn main:app --reload --app-dir src` |
+| Run complete test suite (PowerShell) | `$env:PYTHONPATH="src"; $env:DATABASE_URL="sqlite://"; python -m unittest discover -s tests -v` |
 
 ## 11. Troubleshooting
 
