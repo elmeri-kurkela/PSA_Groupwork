@@ -141,3 +141,39 @@ Cost: demo data is mixed with schema history; a production system would load dat
 `SqlAlchemyComicAvailability` (used by Ordering) locks the comic row with `SELECT ... FOR UPDATE` and sets `is_available` directly in the same transaction as the order.
 Benefit: two customers cannot buy the same comic at the same time.
 Cost: this path does not call `Comic.mark_as_sold()`, so the availability rule exists in two places.
+
+## 7. Data model
+
+Genre and condition are stored as text columns (enum values), not as separate tables.
+
+```mermaid
+erDiagram
+    COMICS {
+        int id PK
+        varchar title "max 255"
+        varchar genre "Genre enum value"
+        varchar condition "Condition enum value"
+        text description
+        numeric price "10,2"
+        boolean is_available "default true"
+    }
+    ORDERS {
+        uuid id PK
+    }
+    ORDER_ITEMS {
+        uuid order_id PK, FK
+        int comic_id PK
+        varchar title "copied from comic"
+    }
+
+    ORDERS ||--|{ ORDER_ITEMS : contains
+    COMICS ||..o{ ORDER_ITEMS : "referenced by comic_id"
+```
+
+- `order_items.order_id` has a foreign key to `orders.id` with `ON DELETE CASCADE`.
+- `order_items.comic_id` refers to a comic but has **no database foreign key**. The two modules stay
+  independent at the database level; the Ordering use case checks that the comic exists.
+- `order_items.title` is a copy of the comic title at order time, so the order still shows the title
+  without reading the Catalogue tables.
+- The schema allows many order items per comic, but the business rules allow at most one at a time:
+  placing an order marks the comic as unavailable, and cancelling deletes the order and its items.
