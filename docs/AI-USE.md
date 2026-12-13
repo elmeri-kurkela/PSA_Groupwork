@@ -12,11 +12,7 @@
      seemed to do something differently. Many online resources also provided documentation templates
      that were meant for much bigger projects.
 
-2.
-
-## In coding
-
-# Ordering
+## In programming
 
 Generative AI (GPT-6) was used to help implement the ordering module, including order placement, retrieval and cancellation, validation and error handling, and persistence. The team reviewed and integrated the generated code into the application.
 
