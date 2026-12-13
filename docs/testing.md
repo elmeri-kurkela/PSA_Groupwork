@@ -1,4 +1,3 @@
-
 # Testing Documentation
 
 ## 1. Overview
@@ -79,51 +78,4 @@ First, configure the Python import path in PowerShell:
 $env:PYTHONPATH="src"
 ```
 
-Unit tests can be executed individually:
-
-```powershell
-python .\tests\test_get_comic.py
-python .\tests\test_list_comics.py
-python .\tests\test_list_genres.py
-python .\tests\test_list_conditions.py
-python .\tests\test_place_order.py
-python .\tests\test_cancel_order.py
-python .\tests\test_get_order.py
-```
-
-To execute the catalogue API integration tests, use a temporary SQLite database URL:
-
-```powershell
-$env:DATABASE_URL="sqlite://"
-python .\tests\test_catalogue_api.py
-```
-
-To execute the ordering API integration tests, use:
-
-```powershell
-$env:DATABASE_URL="sqlite://"
-python .\tests\test_ordering_api.py
-```
-
-The temporary database URL allows the application to load for these API tests. The catalogue API tests for genres and conditions do not access the database. The ordering API tests use mocked application use cases and do not perform actual database operations.
-
-## 6. Test Results
-
-The implemented tests were executed individually.
-
-- Unit tests: 13 passed.
-- Catalogue API integration tests: 3 passed.
-- Ordering API integration tests: 8 passed.
-- **Total: 24 tests passed.**
-
-The results confirm that the tested application use cases, API routes and error-handling scenarios behaved as expected during execution.
-
-## 7. Testing Scope and Limitations
-
-The current tests cover selected application use cases, catalogue API endpoints and ordering API endpoints.
-
-The API integration tests use mocked application use cases for the ordering endpoints. Therefore, they verify route behaviour and HTTP error handling but do not validate actual database transactions or complete end-to-end ordering operations.
-
-Further testing can be carried out for database integration, additional comic catalogue API operations and other application scenarios.
-
-The current test results should not be interpreted as complete validation of every application feature.
+Unit
