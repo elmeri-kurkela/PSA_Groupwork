@@ -8,6 +8,8 @@ Each is a class with one `execute` method.
 
 - `ListComics.execute(genre, condition, is_available, title_query)` -> list of Comic
 - `GetComic.execute(comic_id)` -> Comic (raises ComicNotFoundError)
+- `ListGenres.execute()` -> list of genre names
+- `ListConditions.execute()` -> list of condition names
 - `PlaceOrder.execute(comic_ids)` -> Order (raises ComicNotFoundError, ComicUnavailableError, DuplicateComicIdError, EmptyOrderError)
 - `GetOrder.execute(order_id)` -> Order (raises OrderNotFoundError)
 - `CancelOrder.execute(order_id)` -> nothing (raises OrderNotFoundError)
