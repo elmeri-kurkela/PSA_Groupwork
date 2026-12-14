@@ -1,43 +1,31 @@
-"""FastAPI providers for comic catalogue use cases."""
-
-from fastapi import Depends
-from sqlalchemy.orm import Session
+# Dependency providers for the comic catalogue API.
+# get_list_comics and get_get_comic are declarations only: they name the use
+# case a route needs, and main.py (the composition root) supplies the real one,
+# so this file never imports the Infrastructure layer.
+# get_list_genres and get_list_conditions need no repository, so they are
+# built here.
 
 from comic_catalogue.application.get_comic import GetComic
 from comic_catalogue.application.list_comics import ListComics
 from comic_catalogue.application.list_conditions import ListConditions
 from comic_catalogue.application.list_genres import ListGenres
-from comic_catalogue.domain.repositories.comic_repository import ComicRepository
-from comic_catalogue.infrastructure.persistence.repositories.comic_repository import (
-    SqlAlchemyComicRepository,
-)
-from shared.database.database import get_db
 
 
-def get_comic_repository(db: Session = Depends(get_db)) -> ComicRepository:
-    """Build the repository with this request's database session."""
-    return SqlAlchemyComicRepository(db)
+def get_list_comics() -> ListComics:
+    # Provides the ListComics use case for GET /api/v1/comics
+    raise NotImplementedError("Wired in main.py")
 
 
-def get_list_comics(
-    comic_repository: ComicRepository = Depends(get_comic_repository),
-) -> ListComics:
-    """Provide the ListComics use case for GET /api/v1/comics."""
-    return ListComics(comic_repository)
-
-
-def get_get_comic(
-    comic_repository: ComicRepository = Depends(get_comic_repository),
-) -> GetComic:
-    """Provide the GetComic use case for GET /api/v1/comics/{comic_id}."""
-    return GetComic(comic_repository)
+def get_get_comic() -> GetComic:
+    # Provides the GetComic use case for GET /api/v1/comics/{comic_id}
+    raise NotImplementedError("Wired in main.py")
 
 
 def get_list_genres() -> ListGenres:
-    """Provide the ListGenres use case for GET /api/v1/genres."""
+    # Provides the ListGenres use case for GET /api/v1/genres
     return ListGenres()
 
 
 def get_list_conditions() -> ListConditions:
-    """Provide the ListConditions use case for GET /api/v1/conditions."""
+    # Provides the ListConditions use case for GET /api/v1/conditions
     return ListConditions()
