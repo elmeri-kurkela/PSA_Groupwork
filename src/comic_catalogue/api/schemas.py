@@ -18,3 +18,6 @@ class ComicResponse(BaseModel):
     description: str
     price: Decimal
     is_available: bool
+
+class ErrorResponse(BaseModel):
+    detail: str

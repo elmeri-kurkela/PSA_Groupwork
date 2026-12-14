@@ -11,14 +11,13 @@ from comic_catalogue.api.dependencies import (
     get_list_conditions,
     get_list_genres
 )
-from comic_catalogue.api.schemas import ComicResponse
+from comic_catalogue.api.schemas import ComicResponse, ErrorResponse
 from comic_catalogue.domain.value_objects.condition import Condition
 from comic_catalogue.domain.value_objects.genre import Genre
 
 # The /api/v1 prefix is added in main.py, 
 # so everything here will start at /comics
 router = APIRouter(tags=["catalogue"])
-
 
 @router.get("/comics", response_model=list[ComicResponse])
 def list_comics(
@@ -36,7 +35,10 @@ def list_comics(
         is_available=is_available,
         title_query=q)
 
-@router.get("/comics/{comic_id}", response_model=ComicResponse)
+@router.get(
+        "/comics/{comic_id}",
+        response_model=ComicResponse,
+        responses={404: {"model": ErrorResponse, "description": "Comic not found"}})
 def get_comic(comic_id: int, use_case=Depends(get_get_comic)):
     # Get one comic with condition and availability.
     return use_case.execute(comic_id)

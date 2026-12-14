@@ -3,21 +3,24 @@
 # error_handlers.py, not from this file. 
 
 from uuid import UUID
-
 from fastapi import APIRouter, Depends, Response, status
-
 from ordering.api.dependencies import get_cancel_order, get_get_order, get_place_order
-from ordering.api.schemas import OrderResponse, PlaceOrderRequest
+from ordering.api.schemas import OrderResponse, PlaceOrderRequest, ErrorResponse
 
 # The /api/v1 prefix is added in main.py, so paths here start at /orders.
 router = APIRouter(tags=["ordering"])
 
-
 @router.post(
     "/orders",
     response_model=OrderResponse,
-    status_code=status.HTTP_201_CREATED
+    status_code=status.HTTP_201_CREATED,
+    responses={
+        404: {"model": ErrorResponse, "description": "A comic does not exist"},
+        409: {"model": ErrorResponse,"description": "A comic is no longer available"},
+        422: {"description":"Empty order or duplicate comic id"},
+    },
 )
+
 def place_order(
     body: PlaceOrderRequest,
     response: Response,
@@ -31,10 +34,10 @@ def place_order(
     response.headers["Location"] = f"/api/v1/orders/{order.id}"
     return order
 
-
 @router.get(
     "/orders/{order_id}",
-    response_model=OrderResponse
+    response_model=OrderResponse,
+    responses={404: {"model": ErrorResponse, "description": "Order not found"}},
 )
 def get_order(
     order_id: UUID,
@@ -47,7 +50,8 @@ def get_order(
 
 @router.delete(
     "/orders/{order_id}",
-    status_code=status.HTTP_204_NO_CONTENT
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={404: {"model": ErrorResponse, "description": "Order not found"}}
 )
 
 def cancel_order(
