@@ -13,7 +13,7 @@ def register_error_handlers(app: FastAPI) -> None:
     # Called once from main.py, after app is created.
     @app.exception_handler(ComicNotFoundError)
     async def comic_not_found_handler(request: Request, exc: ComicNotFoundError) -> JSONResponse:
-        # Raised by GetComic / PlaceOrder.
+        # Raised by GetComic
         return JSONResponse(
             status_code=status.HTTP_404_NOT_FOUND,
             content={"detail": "Comic not found"},
