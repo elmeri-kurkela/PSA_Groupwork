@@ -18,13 +18,15 @@ API → Application → Domain ← Infrastructure.
 | Domain | `domain/entities/comic.py`, `domain/value_objects/`, `domain/repositories/comic_repository.py`, `domain/errors.py` | Business rules, the `ComicRepository` port, domain errors. No framework imports. |
 | Application | `application/list_comics.py`, `get_comic.py`, `list_genres.py`, `list_conditions.py` | One use case per class with an `execute` method. Depends only on the domain. |
 | Infrastructure | `infrastructure/persistence/models/comic_model.py`, `infrastructure/persistence/repositories/comic_repository.py` | SQLAlchemy model and the repository adapter that implements the port. |
-| API | `api/routes.py`, `api/schemas.py`, `api/dependencies.py`, `api/error_handlers.py` | HTTP routes, response schemas, dependency wiring, error → HTTP mapping. |
+| API | `api/routes.py`, `api/schemas.py`, `api/dependencies.py`, `api/error_handlers.py` | HTTP routes, response schemas, declarations of the use cases that routes need, error → HTTP mapping. No infrastructure imports. |
+| Composition root (outside the layers) | `src/main.py` | Creates the app and connects each declared use case to its real implementation. The only file that knows the concrete infrastructure classes of both modules. |
 
 ```mermaid
 flowchart TB
+    main["main.py<br/>(composition root)"]
     subgraph API["API layer"]
         routes["routes.py"]
-        deps["dependencies.py<br/>(composition root)"]
+        deps["dependencies.py<br/>(declarations)"]
         handlers["error_handlers.py"]
     end
     subgraph APP["Application layer"]
@@ -41,9 +43,11 @@ flowchart TB
         model["ComicModel"]
     end
 
-    routes --> usecases
+    main --> API
+    main --> usecases
+    main --> repo
+    routes --> deps
     deps --> usecases
-    deps --> repo
     usecases --> port
     usecases --> entity
     usecases --> errors
