@@ -1,6 +1,69 @@
-# Secondhand Comic Bookstore API – Development Setup
+# Secondhand Comic Bookstore API
 
-This guide explains how to set up and run the Secondhand Comic Bookstore REST API on a local development machine.
+A REST API for a secondhand comic bookstore. Customers can browse and search the
+catalogue, order comics without an account, and cancel an order.
+
+Built by a student team in autumn 2026 for a course at Turku University of
+Applied Sciences. The goal was to apply Clean Architecture in a small but
+complete backend.
+
+## Features
+
+- Browse comics and filter them by genre, condition, availability or title
+- Order one or more comics; each order gets a UUID that works as its reference
+- Cancel an order, which makes its comics available again
+- Interactive API documentation with Swagger UI
+
+Each comic is a single copy, so it must never be sold twice. Placing an order
+locks the requested comics in the database and reserves either all of them or
+none.
+
+## Architecture
+
+The application is a modular monolith with two modules, Comic Catalogue and
+Ordering. Each has four layers, and the business rules do not depend on FastAPI
+or SQLAlchemy.
+
+```mermaid
+flowchart LR
+    api["API<br/>routes, schemas"] --> app["Application<br/>use cases"]
+    app --> domain["Domain<br/>entities, rules"]
+    infra["Infrastructure<br/>SQLAlchemy, PostgreSQL"] -. "implements interfaces" .-> app
+    infra --> domain
+```
+
+Ordering does not access the catalogue directly. It defines the interface it
+needs, `ComicAvailability`, and the catalogue implements it. `src/main.py`
+connects the parts.
+
+Read more:
+
+- [Trade-off analysis](docs/tradeoff-analysis.md): why we chose this architecture and what it costs
+- [Comic Catalogue module](docs/comic-catalogue.md)
+- [Testing](docs/testing.md)
+- [How we used AI](docs/AI-USE.md)
+
+## Endpoints
+
+| Method   | Path                        | Purpose                      |
+| -------- | --------------------------- | ---------------------------- |
+| `GET`    | `/api/v1/comics`            | List, filter and search      |
+| `GET`    | `/api/v1/comics/{comic_id}` | Get one comic                |
+| `GET`    | `/api/v1/genres`            | List genres                  |
+| `GET`    | `/api/v1/conditions`        | List conditions              |
+| `POST`   | `/api/v1/orders`            | Place an order               |
+| `GET`    | `/api/v1/orders/{order_id}` | Get an order                 |
+| `DELETE` | `/api/v1/orders/{order_id}` | Cancel an order              |
+| `GET`    | `/api/v1/health`            | Check the API and database   |
+
+## Technology
+
+Python 3.13, FastAPI, SQLAlchemy, Alembic, PostgreSQL, Docker Compose and
+unittest.
+
+# Development Setup
+
+This guide explains how to set up and run the API on a local development machine.
 
 ## 1. Prerequisites
 
